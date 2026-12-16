@@ -7,7 +7,7 @@ public class Goods {
     private int quantity;
     private Quality quality;
 
-    public Goods(GoodsType type, double weight, double purchasePrice, int quantity) {
+    public Goods(GoodsType type, double weight, double purchasePrice, int quantity, Quality quality) {
         this.type = type;
         this.weight = weight;
         this.purchasePrice = purchasePrice;
