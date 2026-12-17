@@ -98,9 +98,18 @@ public class Main {
                     batchCost);
         }
 
+        int totalUnits = 0;
+        for (Goods item : trader.getCart()) {
+            totalUnits += item.getQuantity();
+        }
+        double freeWeight = trader.getMaxCapacity() - currentWeight;
+        int estimatedDays = (trader.getTargetCity().getDistance() + 2) / 3;
+
         System.out.println("-------------------------------------------------------------------------");
-        System.out.printf("загружено: %.1f / %d ед. | остаток денег на руках: %.2f монет%n",
-                currentWeight, trader.getMaxCapacity(), trader.getMoney());
+        System.out.printf("загружено: %d шт. (%.1f / %d ед.) | свободно места: %.1f ед.%n",
+                totalUnits, currentWeight, trader.getMaxCapacity(), freeWeight);
+        System.out.printf("остаток денег: %.2f монет | примерное время в пути: ~%d дн.%n",
+                trader.getMoney(), estimatedDays);
     }
 
     private static void sellAllGoods(Trader trader, double startMoney) {
@@ -128,11 +137,24 @@ public class Main {
             System.out.println("-------------------------------------------------------------------------");
         }
 
+        int freshCount = 0;
+        int spoiledCount = 0;
+        for (Goods item : trader.getCart()) {
+            if (item.getQuality().getCoefficient() >= 1.0) {
+                freshCount += item.getQuantity();
+            } else {
+                spoiledCount += item.getQuantity();
+            }
+        }
+
         double profit = trader.getMoney() - startMoney;
+        String outcome = profit >= 0 ? "прибыль" : "убыток";
+
         System.out.println("\n=========================================================================");
         System.out.println("ИТОГИ ПОЕЗДКИ");
-        System.out.printf("было: %.2f | стало: %.2f | результат: %+.2f монет%n",
-                startMoney, trader.getMoney(), profit);
+        System.out.printf("доехало товаров: %d шт. в норме, %d шт. испорчено%n", freshCount, spoiledCount);
+        System.out.printf("было: %.2f | стало: %.2f | %s: %+.2f монет%n",
+                startMoney, trader.getMoney(), outcome, profit);
         System.out.println("=========================================================================");
     }
 
@@ -146,6 +168,3 @@ public class Main {
         return list;
     }
 }
-
-
-
