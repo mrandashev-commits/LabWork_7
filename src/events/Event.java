@@ -1,6 +1,6 @@
 package events;
 
-import models.Trader;
+import model.Trader;
 
 public abstract class Event {
     private final String title;
