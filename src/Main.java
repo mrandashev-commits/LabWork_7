@@ -1,8 +1,14 @@
+import events.BrokenWheelEvent;
 import events.Event;
 import events.GoodsSpoiledEvent;
+import events.MeetLocalEvent;
+import events.NormalDayEvent;
+import events.RainEvent;
+import events.RiverEvent;
 import events.RoadsideInnEvent;
 import events.RobbersEvent;
 import events.RumorTavernEvent;
+import events.SmoothRoadEvent;
 import model.City;
 import model.Goods;
 import model.GoodsType;
@@ -23,10 +29,6 @@ public class Main {
         Trader trader = new Trader(maxCapacity, startMoney);
 
         List<City> cities = City.generateCities();
-        if (cities == null || cities.isEmpty()) {
-            cities = createFallbackCities(random);
-        }
-
         City targetCity = cities.get(random.nextInt(cities.size()));
         trader.setTargetCity(targetCity);
 
@@ -82,6 +84,12 @@ public class Main {
 
     private static List<Event> createEvents(List<City> cities) {
         List<Event> events = new ArrayList<>();
+        events.add(new NormalDayEvent());
+        events.add(new RainEvent());
+        events.add(new SmoothRoadEvent());
+        events.add(new BrokenWheelEvent());
+        events.add(new RiverEvent());
+        events.add(new MeetLocalEvent());
         events.add(new RobbersEvent());
         events.add(new RoadsideInnEvent());
         events.add(new GoodsSpoiledEvent());
@@ -190,15 +198,5 @@ public class Main {
         System.out.printf("было: %.2f | стало: %.2f | %s: %+.2f монет%n",
                 startMoney, trader.getMoney(), outcome, profit);
         System.out.println("=========================================================================");
-    }
-
-    private static List<City> createFallbackCities(Random random) {
-        List<City> list = new ArrayList<>();
-        list.add(new City("Ривервуд", 50 + random.nextInt(51)));
-        list.add(new City("Вайтран", 50 + random.nextInt(51)));
-        list.add(new City("Солитьюд", 50 + random.nextInt(51)));
-        list.add(new City("Виндхельм", 50 + random.nextInt(51)));
-        list.add(new City("Маркарт", 50 + random.nextInt(51)));
-        return list;
     }
 }

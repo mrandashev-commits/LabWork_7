@@ -36,8 +36,17 @@ public class City {
     }
 
     public static List<City> generateCities() {
-        return new ArrayList<>();
+        Random random = new Random();
+        List<City> cities = new ArrayList<>();
+        cities.add(new City("Ривервуд", 50 + random.nextInt(51)));
+        cities.add(new City("Вайтран", 50 + random.nextInt(51)));
+        cities.add(new City("Солитьюд", 50 + random.nextInt(51)));
+        cities.add(new City("Виндхельм", 50 + random.nextInt(51)));
+        cities.add(new City("Маркарт", 50 + random.nextInt(51)));
+        cities.add(new City("Рифтен", 50 + random.nextInt(51)));
+        return cities;
     }
+
 
     public String getName() {
         return name;
