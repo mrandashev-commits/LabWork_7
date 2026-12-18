@@ -3,9 +3,9 @@ package events;
 import model.Goods;
 import model.Trader;
 
-public class RobbersEvents extends Event {
+public class RobbersEvent extends Event {
 
-    public RobbersEvents() {
+    public RobbersEvent() {
         super("Разбойники большой дороги");
     }
 

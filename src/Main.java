@@ -1,5 +1,11 @@
+import events.Event;
+import events.GoodsSpoiledEvent;
+import events.RoadsideInnEvent;
+import events.RobbersEvent;
+import events.RumorTavernEvent;
 import model.City;
 import model.Goods;
+import model.GoodsType;
 import model.Trader;
 import service.GoodsGenerator;
 
@@ -24,10 +30,13 @@ public class Main {
         City targetCity = cities.get(random.nextInt(cities.size()));
         trader.setTargetCity(targetCity);
 
+        List<Event> events = createEvents(cities);
+
         System.out.println("=========================================================================");
         System.out.println("СТАРТ ПУТЕШЕСТВИЯ");
         System.out.printf("город назначения: %s (расстояние: %d лиг)%n",
                 targetCity.getName().toLowerCase(), targetCity.getDistance());
+        System.out.printf("особый спрос в городе: %s%n", formatDemandedProducts(targetCity));
         System.out.printf("телега: макс. вес %d ед. | стартовый капитал: %.2f монет%n",
                 trader.getMaxCapacity(), trader.getMoney());
         System.out.println("=========================================================================");
@@ -42,6 +51,10 @@ public class Main {
             int dailySpeed = 1 + random.nextInt(5);
             trader.setSpeed(dailySpeed);
 
+            Event todayEvent = events.get(random.nextInt(events.size()));
+            System.out.printf("день %2d | событие: %-25s | ", day, todayEvent.getTitle().toLowerCase());
+            todayEvent.apply(trader);
+
             int newDistance = trader.getTraveledDistance() + trader.getSpeed();
             if (newDistance > trader.getTargetCity().getDistance()) {
                 newDistance = trader.getTargetCity().getDistance();
@@ -50,9 +63,7 @@ public class Main {
 
             int remaining = trader.getTargetCity().getDistance() - trader.getTraveledDistance();
 
-            System.out.printf("день %2d | событие: %-22s | скорость: %d лиг | пройдено: %3d/%3d (осталось %2d) | деньги: %7.2f%n",
-                    day,
-                    "обычный день",
+            System.out.printf("        | скорость: %d лиг | пройдено: %3d/%3d (осталось %2d) | деньги: %7.2f%n",
                     trader.getSpeed(),
                     trader.getTraveledDistance(),
                     trader.getTargetCity().getDistance(),
@@ -69,6 +80,30 @@ public class Main {
         sellAllGoods(trader, startMoney);
     }
 
+    private static List<Event> createEvents(List<City> cities) {
+        List<Event> events = new ArrayList<>();
+        events.add(new RobbersEvent());
+        events.add(new RoadsideInnEvent());
+        events.add(new GoodsSpoiledEvent());
+        events.add(new RumorTavernEvent(cities));
+        return events;
+    }
+
+    private static String formatDemandedProducts(City city) {
+        List<GoodsType> demanded = city.getDemandedProducts();
+        if (demanded.isEmpty()) {
+            return "нет";
+        }
+        String result = "";
+        for (int i = 0; i < demanded.size(); i++) {
+            if (i > 0) {
+                result += ", ";
+            }
+            result += demanded.get(i).getTitle().toLowerCase();
+        }
+        return result;
+    }
+
     private static void buyStartingGoods(Trader trader, GoodsGenerator generator) {
         System.out.println("\n--- ЗАКУПКА ТОВАРОВ НА РЫНКЕ ---");
         System.out.printf("%-15s | %-8s | %-10s | %-12s | %-15s%n",
@@ -82,13 +117,12 @@ public class Main {
             double batchWeight = item.getWeight() * item.getQuantity();
             double batchCost = item.getPurchasePrice() * item.getQuantity();
 
-            if (trader.getMoney() < batchCost || currentWeight + batchWeight > trader.getMaxCapacity()) {
+            if (trader.getMoney() < batchCost || !trader.addGoods(item)) {
                 break;
             }
 
             trader.setMoney(trader.getMoney() - batchCost);
             currentWeight += batchWeight;
-            trader.getCart().add(item);
 
             System.out.printf("%-15s | %-8d | %-10.1f | %-12.2f | %-15.2f%n",
                     item.getType().getTitle().toLowerCase(),
