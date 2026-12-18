@@ -1,7 +1,9 @@
 package model;
 
+import java.util.Random;
 import java.util.ArrayList;
 import java.util.List;
+
 public class Trader {
     private final int maxCapacity;
     private double money;
@@ -17,18 +19,47 @@ public class Trader {
     }
 
     public boolean addGoods(Goods goods) {
-        return false;
+        if (goods == null) {
+            return false;
+        }
+
+        double currentWeight = 0;
+
+        for (Goods item : cart) {
+            currentWeight += item.getWeight() * item.getQuantity();
+        }
+
+        if (currentWeight + goods.getWeight() * goods.getQuantity() > maxCapacity) {
+            return false;
+        }
+
+        cart.add(goods);
+        return true;
     }
 
     public void removeGoods(Goods goods) {
+        cart.remove(goods);
     }
 
     public Goods getBestGoods() {
-        return null;
+        Goods best = null;
+
+        for (Goods item : cart) {
+            if (best == null || item.calculateFinalPrice() > best.calculateFinalPrice()) {
+                best = item;
+            }
+        }
+
+        return best;
     }
 
     public Goods getRandomGoods() {
-        return null;
+        if (cart.isEmpty()) {
+            return null;
+        }
+
+        return cart.get(random.nextInt(cart.size()));
+
     }
 
     public int getMaxCapacity() {
@@ -78,5 +109,6 @@ public class Trader {
     public List<Goods> getCart() {
         return cart;
     }
+    private final Random random = new Random();
 }
 
